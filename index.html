@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Kasir Resto - Sangkuriang Resto</title>
+  <script src="js/supabase.min.js"></script>
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="login-view hidden">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-logo" id="loginLogoBox"><i class="fa-solid fa-fire-burner"></i></div>
+        <h1 class="login-title" id="loginAppName">Kasir Resto</h1>
+        <p class="login-sub" id="loginAppSub">Sangkuriang Resto</p>
+      </div>
+
+      <div id="loginError" class="login-error"></div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
+        <div class="login-field">
+          <label for="loginUsername">Username</label>
+          <div class="login-input-wrap">
+            <i class="fa-solid fa-user"></i>
+            <input type="text" id="loginUsername" autocomplete="username" />
+          </div>
+        </div>
+
+        <div class="login-field">
+          <label for="loginPassword">Password</label>
+          <div class="login-input-wrap">
+            <i class="fa-solid fa-lock"></i>
+            <input type="password" id="loginPassword" autocomplete="current-password" />
+            <button type="button" class="login-eye" onclick="toggleLoginPass()" aria-label="Tampilkan password">
+              <i class="fa-solid fa-eye" id="loginEyeIcon"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="login-btn" id="btnLogin">
+          <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Sistem
+        </button>
+      </form>
+
+      <div class="login-foot" id="loginFootText">POS &amp; Laporan Harian Resto</div>
+    </div>
+  </div>
+
+  <div class="app-shell hidden" id="appShell">
+    <!-- Backdrop Sidebar Mobile -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-head">
+        <div class="brand-group">
+          <div class="brand-icon" id="sideLogoBox"><i class="fa-solid fa-fire-burner"></i></div>
+          <div style="min-width:0;">
+            <div class="brand-title" id="sideAppName">Kasir Resto</div>
+            <span class="brand-badge" id="sideAppBadge">SANGKURIANG</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tabs" id="sidebarMenu">
+        <button type="button" class="tab-btn" data-tab="dashboard" onclick="switchTab('dashboard')">
+          <i class="fa-solid fa-chart-line"></i><span>Dashboard</span>
+        </button>
+        <button type="button" class="tab-btn active" id="navKasir" data-tab="kasir" onclick="openKasirTab()">
+          <i class="fa-solid fa-store"></i><span>Kasir</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="waitress" onclick="switchTab('waitress')">
+          <i class="fa-solid fa-clipboard-list"></i><span>Taking Order</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="jurnal" onclick="switchTab('jurnal')">
+          <i class="fa-solid fa-book"></i><span>Jurnal</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="rekap" onclick="switchTab('rekap')">
+          <i class="fa-solid fa-table-list"></i><span>Rekap</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="gaji" onclick="switchTab('gaji')">
+          <i class="fa-solid fa-money-check-dollar"></i><span>Gaji &amp; Kasbon</span>
+        </button>
+        <button type="button" class="tab-btn hidden" data-tab="laporan" onclick="switchTab('laporan')">
+          <i class="fa-solid fa-file-lines"></i><span>Laporan</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="pengiriman_bahan" onclick="switchTab('pengiriman_bahan')">
+          <i class="fa-solid fa-truck-ramp-box"></i><span>Pengiriman Bahan Baku &amp; Pembayaran</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="stok" onclick="switchTab('stok')">
+          <i class="fa-solid fa-warehouse"></i><span>Stok</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="belanja" onclick="switchTab('belanja')">
+          <i class="fa-solid fa-file-pdf"></i><span>Data Belanja</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="kwitansi" onclick="switchTab('kwitansi')">
+          <i class="fa-solid fa-file-invoice"></i><span>Invoice &amp; Kwitansi Pembayaran</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="master" onclick="switchTab('master')">
+          <i class="fa-solid fa-sliders"></i><span>Master</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="settings" onclick="switchTab('settings')">
+          <i class="fa-solid fa-gears"></i><span>Manajemen Aplikasi</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot-col">
+        <div class="sidebar-user-row">
+          <div class="user-avatar" id="sideAvatar">A</div>
+          <div style="min-width:0;">
+            <div class="user-name" id="sideRestoName">Administrator</div>
+            <div class="user-sub" id="sideUserSub">@admin • ADMIN</div>
+          </div>
+        </div>
+        <button type="button" class="btn-logout" onclick="logout()">
+          <i class="fa-solid fa-right-from-bracket"></i><span>Keluar</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="btn-menu" onclick="toggleSidebar()" title="Sembunyikan / Tampilkan Menu" aria-label="Menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div style="min-width:0;">
+            <h1 class="page-title" id="pageTitle">Semua</h1>
+            <p class="page-sub hidden" id="pageSubtitle"></p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="date-pill">
+            <i class="fa-regular fa-calendar"></i>
+            <input type="date" id="datePicker" onchange="loadData()" />
+          </div>
+          <button type="button" class="btn-outline btn-refresh" id="btnSinkron" onclick="sinkronData()" title="Ambil data terbaru tanpa muat ulang halaman">
+            <i class="fa-solid fa-rotate"></i><span>Sinkron</span>
+          </button>
+
+        </div>
+      </header>
+
+      <div class="content-area">
+        <div id="configBanner" class="config-banner hidden">
+          Supabase belum dikonfigurasi. Isi <b>SUPABASE_URL</b> dan <b>SUPABASE_ANON_KEY</b> di bagian atas <code>&lt;script&gt;</code> file <code>index.html</code>.
+        </div>
+
+        <div class="date-row" id="kasirTopBar">
+          <div class="kasir-subtabs" id="kasirSubTabs">
+            <button type="button" class="kasir-subtab active" data-subtab="semua" onclick="switchTab('semua')">
+              <i class="fa-solid fa-chart-pie"></i><span>Semua</span>
+            </button>
+            <button type="button" class="kasir-subtab" data-subtab="sales" onclick="switchTab('sales')">
+              <i class="fa-solid fa-cash-register"></i><span>Sales</span>
+            </button>
+            <button type="button" class="kasir-subtab" data-subtab="pesanan" onclick="switchTab('pesanan')">
+              <i class="fa-solid fa-receipt"></i><span>Pesanan Menu</span>
+            </button>
+            <button type="button" class="kasir-subtab" data-subtab="pengeluaran" onclick="switchTab('pengeluaran')">
+              <i class="fa-solid fa-file-invoice-dollar"></i><span>Pengeluaran</span>
+            </button>
+            <button type="button" class="kasir-subtab" data-subtab="konsinyasi" onclick="switchTab('konsinyasi')">
+              <i class="fa-solid fa-boxes-stacked"></i><span>Konsinyasi</span>
+            </button>
+            <button type="button" class="kasir-subtab" data-subtab="qris" onclick="switchTab('qris')">
+              <i class="fa-solid fa-qrcode"></i><span>Data QRIS</span>
+            </button>
+            <button type="button" class="kasir-subtab" data-subtab="terjual" onclick="switchTab('terjual')">
+              <i class="fa-solid fa-ranking-star"></i><span>Item Terjual</span>
+            </button>
+          </div>
+          <div class="date-row-actions">
+            <span id="statusLoading" class="loading"></span>
+            <button type="button" class="btn-outline hidden" id="btnSalinLaporan" onclick="salinLaporanKasir()">
+              <i class="fa-solid fa-copy"></i><span>Salin Laporan</span>
+            </button>
+            <button type="button" class="btn-primary" id="btnAddKasir" onclick="openAddModal()">
+              <i class="fa-solid fa-plus"></i><span>Tambah</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="panel" id="summarySection">
+          <div class="summary-top">
+            <div class="card card-flex">
+              <div>
+                <div class="label">Total Sales</div>
+                <div class="big-num" id="sTotalSales">0</div>
+              </div>
+              <div class="breakdown">
+                <div class="b-row"><span><i class="dot" style="background:var(--green)"></i>Cash</span><strong id="sCashSales">0</strong></div>
+                <div class="b-row"><span><i class="dot" style="background:var(--blue)"></i>Transfer</span><strong id="sTransferSales">0</strong></div>
+                <div class="b-row"><span><i class="dot" style="background:var(--amber)"></i>QRIS</span><strong id="sQrisSales">0</strong></div>
+                <div class="b-row"><span><i class="dot" style="background:var(--red)"></i>Piutang</span><strong id="sPiutangSales">0</strong></div>
+                <div class="b-row"><span><i class="dot" style="background:var(--purple)"></i>Komplimen</span><strong id="sKomplimenSales">0</strong></div>
+              </div>
+            </div>
+
+            <div class="card stats-3">
+              <div>
+                <div class="label">Pengeluaran</div>
+                <div class="big-num red" id="sPengeluaran">0</div>
+              </div>
+              <div>
+                <div class="label">Sisa Sales</div>
+                <div class="big-num dark" id="sSisaSales">0</div>
+              </div>
+              <div>
+                <div class="label">Murni</div>
+                <div class="big-num dark" id="sMurni">0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card stats-4">
+            <div>
+              <div class="label">Total Cash</div>
+              <div class="big-num green" id="sTotalCash">0</div>
+            </div>
+            <div>
+              <div class="label">Total Transfer</div>
+              <div class="big-num blue" id="sTotalTransfer">0</div>
+            </div>
+            <div>
+              <div class="label">Total QRIS</div>
+              <div class="big-num amber" id="sTotalQris">0</div>
+            </div>
+            <div>
+              <div class="label">Sisa Cash</div>
+              <div class="big-num" id="sSisaCash">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data Tables -->
+        <div id="tablesArea" style="display:flex;flex-direction:column;gap:16px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah / Edit -->
+  <div class="modal-bg" id="modalBg">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Tambah Data</h3>
+        <button type="button" class="modal-close" onclick="closeModal()" aria-label="Tutup">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="pesananTopHeader" style="display:none;grid-template-columns:repeat(3, minmax(0, 1fr));gap:10px;margin-bottom:14px;">
+          <div class="field" style="margin-bottom:0;"><label>Nama Kasir</label><input type="text" id="pTopKasir" oninput="syncPesananTopFields('kasir', this.value)" /></div>
+          <div class="field" style="margin-bottom:0;"><label>Meja/Pemesan</label><input type="text" id="pTopMeja" oninput="syncPesananTopFields('meja', this.value)" /></div>
+          <div class="field" style="margin-bottom:0;"><label>Tanggal</label><input type="date" id="pTopTanggal" onchange="syncPesananTopFields('tanggal', this.value)" /></div>
+        </div>
+        <div class="modal-tabs" id="modalTabs">
+          <button type="button" data-mtype="sales" class="active" onclick="setModalType('sales')">Sales</button>
+          <button type="button" data-mtype="pesanan" onclick="setModalType('pesanan')">Pesanan</button>
+          <button type="button" data-mtype="pengeluaran" onclick="setModalType('pengeluaran')">Pengeluaran</button>
+          <button type="button" data-mtype="konsinyasi" onclick="setModalType('konsinyasi')">Konsinyasi</button>
+        </div>
+
+        <form id="entryForm" onsubmit="submitForm(event)" novalidate>
+          <input type="hidden" id="fRowIndex" /><input type="hidden" id="fOrderId" />
+          <div class="field" id="modalTanggalField">
+            <label>Tanggal</label>
+            <input type="date" id="fTanggal" onchange="syncPesananTopFields('tanggal', this.value)" />
+          </div>
+
+          <div id="fieldsSales">
+            <div class="field"><label>Kasir</label><input type="text" id="fKasir" /></div>
+            <div class="field"><label>Keterangan</label><input type="text" id="fKetSales" /></div>
+            <div class="field"><label>Metode</label><select id="fMetodeSales"></select></div>
+            <div class="field"><label>Nominal</label><input type="number" id="fNominal" min="0" inputmode="numeric" /></div>
+          </div>
+
+          <div id="fieldsPesanan" style="display:none;">
+            <div class="m-pesanan-grid">
+              <!-- Kolom Kiri: Pilih Menu (Kategori + Pencarian + Kartu Menu) -->
+              <div class="card" style="padding:12px;box-shadow:none;">
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                  <div style="font-size:14.5px;font-weight:700;color:var(--text-dark);"><i class="fa-solid fa-utensils" style="color:var(--accent);"></i> Pilih Menu</div>
+                  <div class="master-search-wrap" style="max-width:200px;">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="mPesananSearch" oninput="onModalPesananSearch(this.value)" placeholder="Cari menu..." style="padding-right:36px;" />
+                    <button type="button" onclick="hapusPencarianPesanan()" aria-label="Hapus pencarian" style="position:absolute;z-index:2;right:2px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;background:transparent;color:#64748b;cursor:pointer;"><i class="fa-solid fa-xmark" style="position:static;transform:none;"></i></button>
+                  </div>
+                </div>
+                <div class="w-cat-tabs" id="mPesananCatTabs"></div>
+                <div class="m-menu-scroll" id="mPesananMenuGrid"></div>
+                <!-- Fallback input hidden untuk kompatibilitas -->
+                <div id="menuCombo" class="hidden"><input type="text" id="fMenuPilihan" /><div id="menuDropdownList"></div><input type="number" id="fMenuQty" /></div>
+              </div>
+
+              <!-- Kolom Kanan: Ringkasan Order, Diskon, Pajak, Konsinyasi -->
+              <div class="card" style="padding:12px;box-shadow:none;">
+                <div id="pesananRightMetaFields" style="display:none;grid-template-columns:1fr 1fr;gap:8px;">
+                  <div class="field" style="margin-bottom:8px;"><label>Nama Kasir</label><input type="text" id="fKasirMenu" oninput="syncPesananTopFields('kasir', this.value)" /></div>
+                  <div class="field" style="margin-bottom:8px;"><label>Meja/Pemesan</label><input type="text" id="fMejaMenu" oninput="syncPesananTopFields('meja', this.value)" /></div>
+                </div>
+
+                <div class="m-cart-scroll" id="menuCart" style="margin-bottom:8px;"></div>
+
+                <div style="display:none;">
+                  <div class="field" style="margin-bottom:0;">
+                    <label>Diskon (%)</label>
+                    <input type="number" id="fDiskonPersen" min="0" max="100" step="any" inputmode="decimal" oninput="renderMenuCart()" />
+                  </div>
+                  <div class="field" style="margin-bottom:0;">
+                    <label>Pajak / PB1 (%)</label>
+                    <input type="number" id="fPajakPersen" min="0" max="100" step="any" inputmode="decimal" oninput="renderMenuCart()" />
+                  </div>
+                </div>
+
+                <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);">
+                  <div style="display:grid;grid-template-columns:auto minmax(0,1fr) 60px auto;gap:6px;align-items:end;">
+                    <button type="button" id="btnModeTambahan" class="btn-outline" aria-pressed="false" style="height:32px;padding:4px 9px;font-size:12px;white-space:nowrap;" onclick="setModeTambahan(!modeTambahan)">+ Tambahan</button>
+                    <div class="field" style="margin-bottom:0;">
+                      <label>Konsinyasi</label>
+                      <select id="fKonsItemMenu" onchange="updateKonsMenuLabel()"></select>
+                    </div>
+                    <div class="field" style="margin-bottom:0;">
+                      <label id="labelKonsQtyMenu">Qty</label>
+                      <input type="number" id="fKonsQtyMenu" min="0" step="any" inputmode="decimal" />
+                    </div>
+                    <button type="button" class="btn-outline" style="padding:6px 10px;height:32px;" onclick="addKonsToCart()" title="Tambah Konsinyasi"><i class="fa-solid fa-plus"></i></button>
+                  </div>
+                  <div id="konsCart" style="margin-top:6px;overflow-x:auto"></div>
+                </div>
+
+                <div style="display:none;"><select id="fMetodeMenu"></select></div>
+
+                <div class="order-summary-box" style="margin-top:8px;">
+                  <div class="order-summary-row"><span>Subtotal</span><span id="menuSubtotal">Rp 0</span></div>
+                  <div class="order-summary-row" id="rowMenuDiskon" style="color:var(--red);"><span>Diskon</span><span id="menuDiskonRp">- Rp 0</span></div>
+                  <div class="order-summary-row" id="rowMenuPajak"><span>Pajak</span><span id="menuPajakRp">Rp 0</span></div>
+                  <div class="order-summary-row"><span>Konsinyasi</span><span id="menuKonsinyasiRp">Rp 0</span></div>
+                  <div class="order-summary-total"><span>Total</span><span>Rp <span id="menuCartTotal">0</span></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="fieldsPengeluaran" style="display:none;">
+            <div class="field"><label>Pembayaran</label><input type="text" id="fPembayaran" /></div>
+            <div class="field"><label>Jumlah</label><input type="number" id="fJumlah" min="0" inputmode="numeric" /></div>
+            <div class="field"><label>Keterangan</label><input type="text" id="fKeterangan" /></div>
+          </div>
+
+          <div id="fieldsKonsinyasi" style="display:none;">
+            <div class="field"><label>Ket</label><input type="text" id="fKetKons" /></div>
+            <div class="field"><label>Item</label><select id="fItemKons" onchange="updateKonsinyasiInputLabel()"></select></div>
+            <div class="field"><label id="labelQtyKons">Qty</label><input type="number" id="fQty" step="any" min="0" inputmode="decimal" /></div>
+            <div class="field"><label>Metode</label><select id="fMetodeKons"></select></div>
+            <div class="field">
+              <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;">
+                <input type="checkbox" id="fLunas" style="width:auto;" />Lunas
+              </label>
+            </div>
+          </div>
+
+          <div id="fieldsQris" style="display:none;">
+            <div class="modal-tabs" id="qrisModalTabs" style="margin-bottom:14px;">
+              <button type="button" class="active" data-qmode="masuk" onclick="setQrisModalMode('masuk')">QRIS Masuk</button>
+              <button type="button" data-qmode="pengeluaran" onclick="setQrisModalMode('pengeluaran')">Pengeluaran</button>
+            </div>
+            <div class="field"><label id="labelNominalQris">Nominal</label><input type="number" id="fNominalQris" min="0" inputmode="numeric" /></div>
+            <div class="field"><label id="labelKetQris">Keterangan</label><input type="text" id="fKetQris" placeholder="Contoh: Meja 04 / MDR / Biaya Admin QRIS" /></div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-outline" onclick="closeModal()">Batal</button>
+            <button type="submit" class="btn-primary" id="btnSave">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Struk -->
+  <div class="modal-bg" id="receiptBg">
+    <div class="modal">
+      <div id="receiptContent"></div>
+      <div id="receiptPayBox" class="receipt-pay-box">
+        <div class="receipt-pay-title">
+          <span><i class="fa-solid fa-cash-register" style="color:var(--accent);"></i> Bayar &amp; Masuk Sales</span>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;text-transform:none;letter-spacing:0;cursor:pointer;">
+            <input type="checkbox" id="rAutoSales" checked style="width:auto;" /><span>Catat ke Sales</span>
+          </label>
+        </div>
+        <div class="receipt-pay-grid" style="grid-template-columns:1fr;">
+          <div class="field" style="display:none;">
+            <label for="rNominalBayar">Nominal Bayar (Rp)</label>
+            <input type="number" id="rNominalBayar" min="0" inputmode="numeric" oninput="updateReceiptChange()" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="rMetodeBayar">Metode Pembayaran</label>
+            <select id="rMetodeBayar" onchange="ubahMetodeBayar()"></select>
+          </div>
+        </div>
+        <div class="receipt-diskon-row">
+          <label>Diskon % <input type="number" id="rDiskonPersen" min="0" max="100" step="any" inputmode="decimal" oninput="ubahDiskonPajak()" /></label>
+          <label>Pajak/PB1 % <input type="number" id="rPajakPersen" min="0" max="100" step="any" inputmode="decimal" oninput="ubahDiskonPajak()" /></label>
+        </div>
+        <div class="receipt-pay-meta">
+          <span id="rSalesStatus">Siap dicatat ke Sales saat cetak</span>
+          <span style="display:none;">Kembali: <strong id="rKembalian">Rp 0</strong></span>
+        </div>
+      </div>
+      <div class="modal-actions" style="justify-content:space-between;align-items:center;">
+        <button type="button" class="btn-outline" onclick="closeReceipt()">Tutup</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-outline hidden" id="btnPrintBluetooth" onclick="printBluetoothReceipt()"><i class="fa-brands fa-bluetooth-b"></i> Cetak Bluetooth</button>
+          <button type="button" class="btn-primary" id="btnPrintReceipt" onclick="cetakStruk()"><i class="fa-solid fa-print"></i> Cetak Struk</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah / Edit Pengeluaran QRIS -->
+  <div class="modal-bg" id="qrisModalBg" onclick="if(event.target===this) closeQrisModal()">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-head">
+        <h3 id="qrisModalTitle">Tambah Pengeluaran QRIS</h3>
+        <button type="button" class="modal-close" onclick="closeQrisModal()" aria-label="Tutup">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="qrisForm" onsubmit="submitQrisForm(event)" novalidate>
+          <input type="hidden" id="qId" />
+          <div class="field">
+            <label>Tanggal</label>
+            <input type="date" id="qTanggal" required />
+          </div>
+          <div class="field">
+            <label>Keterangan Pengeluaran QRIS</label>
+            <input type="text" id="qKeterangan" placeholder="Contoh: MDR / Biaya Admin QRIS" required />
+          </div>
+          <div class="field">
+            <label>Nominal Pengeluaran QRIS (Rp)</label>
+            <input type="number" id="qNominal" min="0" inputmode="numeric" required />
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-outline" onclick="closeQrisModal()">Batal</button>
+            <button type="submit" class="btn-primary" id="btnQrisSave">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah / Edit Master -->
+  <div class="modal-bg" id="masterModalBg">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-head">
+        <h3 id="masterModalTitle">Tambah Menu</h3>
+        <button type="button" class="modal-close" onclick="closeMasterModal()" aria-label="Tutup">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="masterForm" onsubmit="submitMasterForm(event)" novalidate>
+          <input type="hidden" id="mType" />
+          <input type="hidden" id="mId" />
+          <div class="field">
+            <label id="mNamaLabel">Nama Menu</label>
+            <input type="text" id="mNama" required />
+          </div>
+          <div class="field">
+            <label>Harga (Rp)</label>
+            <input type="number" id="mHarga" min="0" inputmode="numeric" />
+          </div>
+          <div class="field" id="mSatuanField">
+            <label>Satuan</label>
+            <input type="text" id="mSatuan" />
+          </div>
+          <div class="field">
+            <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" id="mAktif" checked style="width:auto;" />Aktif (tampil di pilihan kasir)
+            </label>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-outline" onclick="closeMasterModal()">Batal</button>
+            <button type="submit" class="btn-primary" id="btnMasterSave">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah / Edit Jurnal -->
+  <div class="modal-bg" id="jurnalModalBg">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-head">
+        <h3 id="jurnalModalTitle">Catat Jurnal</h3>
+        <button type="button" class="modal-close" onclick="closeJurnalModal()" aria-label="Tutup">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="jurnalForm" onsubmit="submitJurnalForm(event)" novalidate>
+          <input type="hidden" id="jId" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="field">
+              <label>Tanggal</label>
+              <input type="date" id="jTanggal" required />
+            </div>
+            <div class="field">
+              <label>No. Register</label>
+              <input type="text" id="jNoReg" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Keterangan</label>
+            <input type="text" id="jKeterangan" required />
+          </div>
+          <div class="field">
+            <label>Nama Akun</label>
+            <select id="jNamaAkun" onchange="onJurnalAkunChange()" required></select>
+            <input type="text" id="jNamaAkunManual" autocomplete="off" placeholder="Ketik nama akun..." style="display:none;margin-top:8px;" />
+          </div>
+          <div class="field">
+            <label>Jumlah (Rp)</label>
+            <input type="number" id="jJumlah" min="0" inputmode="numeric" required />
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-outline" onclick="closeJurnalModal()">Batal</button>
+            <button type="submit" class="btn-primary" id="btnJurnalSave">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah / Edit Gaji & Kasbon -->
+  <div class="modal-bg" id="gajiModalBg">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-head">
+        <h3 id="gajiModalTitle">Tambah Gaji &amp; Kasbon</h3>
+        <button type="button" class="modal-close" onclick="closeGajiModal()" aria-label="Tutup">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="gajiForm" onsubmit="submitGajiForm(event)" novalidate>
+          <input type="hidden" id="gId" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="field">
+              <label>Periode (Bulan)</label>
+              <input type="month" id="gPeriode" required />
+            </div>
+            <div class="field">
+              <label>Status Lunas</label>
+              <select id="gStatusLunas">
+                <option value="Belum">Belum</option>
+                <option value="Lunas">Lunas</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Nama Karyawan</label>
+            <select id="gNamaKaryawan" required style="width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:10px;font-size:13px;background:#f8fafc;color:var(--text-dark);"></select>
+          </div>
+          <div class="field">
+            <label>Gaji Pokok (Rp)</label>
+            <input type="number" id="gGajiPokok" min="0" inputmode="numeric" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="field">
+              <label>Tanggal Kasbon</label>
+              <input type="date" id="gTanggalKasbon" />
+            </div>
+            <div class="field">
+              <label>Nominal Kasbon (Rp)</label>
+              <input type="number" id="gNominalKasbon" min="0" inputmode="numeric" />
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-outline" id="btnGajiDelete" style="display:none;margin-right:auto;color:var(--red);">Hapus</button>
+            <button type="button" class="btn-outline" onclick="closeGajiModal()">Batal</button>
+            <button type="submit" class="btn-primary" id="btnGajiSave">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Input Data Pembayaran Hutang Lama -->
+  <div class="modal-bg" id="hutangModalBg">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-head">
+        <h3 id="hutangModalTitle">Input Data Pembayaran</h3>
+        <button type="button" class="modal-close" onclick="closeHutangModal()" aria-label="Tutup">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="hutangForm" onsubmit="submitHutangForm(event)" novalidate>
+          <input type="hidden" id="hId" />
+          <div class="field">
+            <label>Tanggal</label>
+            <input type="date" id="hTanggal" required />
+          </div>
+          <div class="field">
+            <label>Nama Hutang</label>
+            <select id="hNamaPihak" required></select>
+          </div>
+          <div class="field">
+            <label>Nominal Pembayaran (Rp)</label>
+            <input type="number" id="hNominal" min="0" inputmode="numeric" required />
+          </div>
+          <div class="field">
+            <label>Keterangan</label>
+            <input type="text" id="hKeterangan" placeholder="Contoh: Cicilan 1 / Transfer BCA" />
+          </div>
+          <div class="field">
+            <label>Bukti Transfer (Opsional)</label>
+            <div class="kwt-upload-row">
+              <input type="file" id="hBuktiFile" accept="image/*" onchange="onHutangBuktiChange(event)" style="font-size:12.5px;flex:1;min-width:180px;" />
+              <button type="button" class="btn-outline" id="btnHutangHapusBukti" style="display:none;padding:6px 10px;font-size:12px;color:var(--red);" onclick="removeHutangBukti()"><i class="fa-solid fa-trash"></i> Hapus</button>
+            </div>
+            <div id="hBuktiPreviewWrap" style="margin-top:8px;"></div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-outline" onclick="closeHutangModal()">Batal</button>
+            <button type="submit" class="btn-primary" id="btnHutangSave">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Preview Bukti Transfer -->
+  <div class="modal-bg" id="buktiPreviewModalBg" onclick="if(event.target===this) closeBuktiPreviewModal()">
+    <div class="modal" style="max-width:540px;">
+      <div class="modal-head">
+        <h3 id="buktiPreviewTitle">Bukti Transfer</h3>
+        <button type="button" class="modal-close" onclick="closeBuktiPreviewModal()" aria-label="Tutup">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <div id="buktiPreviewMeta" style="font-size:12.5px;color:var(--muted);margin-bottom:10px;"></div>
+        <img id="buktiPreviewImg" src="" alt="Bukti Transfer" style="max-width:100%;max-height:70vh;object-fit:contain;border-radius:10px;border:1px solid var(--border);display:inline-block;" />
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" onclick="closeBuktiPreviewModal()">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah / Edit Master Karyawan -->
+  <div class="modal-bg" id="karyawanModalBg">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-head">
+        <h3 id="karyawanModalTitle">Tambah Karyawan</h3>
+        <button type="button" class="modal-close" onclick="closeKaryawanModal()" aria-label="Tutup">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="karyawanForm" onsubmit="submitKaryawanForm(event)" novalidate>
+          <input type="hidden" id="mkIdx" value="" />
+          <div class="field">
+            <label>Nama Karyawan</label>
+            <input type="text" id="mkNama" placeholder="Contoh: Budi Santoso" required />
+          </div>
+          <div class="field">
+            <label>Gaji Pokok (Rp)</label>
+            <input type="number" id="mkGajiPokok" min="0" inputmode="numeric" placeholder="0" />
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-outline" onclick="closeKaryawanModal()">Batal</button>
+            <button type="submit" class="btn-primary">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah / Edit Stok Harian -->
+  <div class="modal-bg" id="stokModalBg" onclick="if(event.target===this) closeStokModal()">
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-head">
+        <h3 id="stokModalTitle">Input Stok Harian</h3>
+        <button type="button" class="modal-close" onclick="closeStokModal()" aria-label="Tutup">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="stokForm" onsubmit="simpanStokHarian(event)" novalidate>
+          <div class="field">
+            <label for="stokTanggalInp">Tanggal</label>
+            <input type="date" id="stokTanggalInp" required />
+          </div>
+          <div id="stokModalInputs" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;"></div>
+          <div class="modal-actions">
+            <button type="button" class="btn-outline" onclick="closeStokModal()">Batal</button>
+            <button type="submit" class="btn-primary" id="btnSimpanStok"><i class="fa-solid fa-floppy-disk"></i><span>Simpan</span></button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah / Edit Pengiriman Bahan -->
+  <div class="modal-bg" id="pengirimanModalBg">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-head">
+        <h3 id="pengirimanModalTitle">Input Data</h3>
+        <button type="button" class="modal-close" onclick="closePengirimanModal()" aria-label="Tutup">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="pengirimanForm" onsubmit="submitPengirimanForm(event)" novalidate>
+          <input type="hidden" id="pbId" />
+          <div class="field">
+            <label>Tanggal</label>
+            <input type="date" id="pbTanggal" required />
+          </div>
+          <div class="field">
+            <label>Nama Bahan</label>
+            <select id="pbNamaBahan" required onchange="onPbNamaBahanChange()"></select>
+          </div>
+          <div id="pbNumRow" style="display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px;align-items:end;">
+            <div class="field">
+              <label>Qty</label>
+              <input type="number" id="pbQty" min="0" step="any" inputmode="decimal" />
+            </div>
+            <div class="field">
+              <label>Satuan</label>
+              <select id="pbSatuan" onchange="togglePbSatuanManual()">
+                <option value="">-- Pilih --</option>
+                <option value="Bungkus">Bungkus</option>
+                <option value="Butir">Butir</option>
+                <option value="Ekor">Ekor</option>
+                <option value="Kg">Kg</option>
+                <option value="Tabung">Tabung</option>
+                <option value="__MANUAL__">Lainnya (Ketik Sendiri)</option>
+              </select>
+              <input type="text" id="pbSatuanManual" placeholder="Ketik satuan..." style="display:none;margin-top:6px;" />
+            </div>
+            <div class="field" id="pbEkorWrap" style="display:none;">
+              <label>Ekor</label>
+              <input type="number" id="pbEkor" min="0" step="1" inputmode="numeric" placeholder="0" />
+            </div>
+            <div class="field">
+              <label>Total (Rp)</label>
+              <input type="number" id="pbTotal" min="0" inputmode="numeric" />
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1.8fr 1fr;gap:10px;">
+            <div class="field">
+              <label>Keterangan</label>
+              <input type="text" id="pbKeterangan" />
+            </div>
+            <div class="field">
+              <label>Status</label>
+              <select id="pbStatus">
+                <option value="Hutang">Hutang</option>
+                <option value="Lunas">Lunas</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-outline" onclick="closePengirimanModal()">Batal</button>
+            <button type="submit" class="btn-primary" id="btnPengirimanSave">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah / Edit User -->
+  <div class="modal-bg" id="userModalBg">
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-head">
+        <h3 id="userModalTitle">Tambah User</h3>
+        <button type="button" class="modal-close" onclick="closeUserModal()" aria-label="Tutup">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="userForm" onsubmit="submitUserForm(event)" novalidate>
+          <input type="hidden" id="uId" />
+          <div class="field">
+            <label>Username</label>
+            <input type="text" id="uUsername" autocomplete="off" required />
+          </div>
+          <p class="settings-sub">Password diatur di Supabase (menu Authentication), bukan di sini.</p>
+          <div class="field">
+            <label>Nama Lengkap</label>
+            <input type="text" id="uNama" required />
+          </div>
+          <div class="field">
+            <label>Role</label>
+            <select id="uRole" onchange="onUserRoleChange(this.value)">
+              <option value="KASIR">KASIR</option>
+              <option value="USER">USER</option>
+              <option value="ADMIN">ADMIN</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Hak Akses Menu &amp; Aksi</label>
+            <div class="perm-box">
+              <div class="perm-head">
+                <span style="font-size:11.5px;color:var(--muted);">Centang fitur yang boleh diakses user ini:</span>
+                <div class="perm-presets">
+                  <button type="button" class="perm-preset-btn" onclick="applyPermPreset('ADMIN')">Semua (Admin)</button>
+                  <button type="button" class="perm-preset-btn" onclick="applyPermPreset('KASIR')">Standar Kasir</button>
+                  <button type="button" class="perm-preset-btn" onclick="applyPermPreset('USER')">Standar User</button>
+                  <button type="button" class="perm-preset-btn" onclick="applyPermPreset('NONE')">Kosongkan</button>
+                </div>
+              </div>
+              <div class="perm-group-title" style="margin-top:0;">Menu Sidebar</div>
+              <div class="perm-grid">
+                <label class="perm-item"><input type="checkbox" name="uAkses" value="dashboard" /><span>Dashboard</span></label>
+                <label class="perm-item"><input type="checkbox" name="uAkses" value="kasir" /><span>Kasir</span></label>
+                <label class="perm-item"><input type="checkbox" name="uAkses" value="waitress" /><span>Taking Order</span></label>
+                <label class="perm-item"><input type="checkbox" name="uAkses" value="jurnal" /><span>Jurnal</span></label>
+                <label class="perm-item"><input type="checkbox" name="uAkses" value="rekap" /><span>Rekap</span></label>
+                <label class="perm-item"><input type="checkbox" name="uAkses" value="gaji" /><span>Gaji &amp; Kasbon</span></label>
+                <label class="perm-item"><input type="checkbox" name="uAkses" value="pengiriman_bahan" /><span>Pengiriman Bahan Baku &amp; Pembayaran</span></label>
+                <label class="perm-item"><input type="checkbox" name="uAkses" value="stok" /><span>Stok</span></label>
+                <label class="perm-item"><input type="checkbox" name="uAkses" value="belanja" /><span>Data Belanja</span></label>
+                <label class="perm-item"><input type="checkbox" name="uAkses" value="kwitansi" /><span>Invoice &amp; Kwitansi Pembayaran</span></label>
+                <label class="perm-item"><input type="checkbox" name="uAkses" value="master" /><span>Master</span></label>
+                <label class="perm-item"><input type="checkbox" name="uAkses" value="settings" /><span>Manajemen Aplikasi</span></label>
+              </div>
+
+              <div class="perm-group-title">Sub-Menu Kasir</div>
+              <div class="perm-grid">
+                <label class="perm-item"><input type="checkbox" name="uAkses" value="semua" /><span>Semua</span></label>
+                <label class="perm-item"><input type="checkbox" name="uAkses" value="sales" /><span>Sales</span></label>
+                <label class="perm-item"><input type="checkbox" name="uAkses" value="pesanan" /><span>Pesanan Menu</span></label>
+                <label class="perm-item"><input type="checkbox" name="uAkses" value="pengeluaran" /><span>Pengeluaran</span></label>
+                <label class="perm-item"><input type="checkbox" name="uAkses" value="konsinyasi" /><span>Konsinyasi</span></label>
+                <label class="perm-item"><input type="checkbox" name="uAkses" value="qris" /><span>Data QRIS</span></label>
+              </div>
+              <div class="perm-group-title">Aksi Data</div>
+              <div class="perm-grid">
+                <label class="perm-item"><input type="checkbox" name="uAkses" value="tambah" /><span>Tambah Data</span></label>
+                <label class="perm-item"><input type="checkbox" name="uAkses" value="edit" /><span>Edit Data</span></label>
+                <label class="perm-item"><input type="checkbox" name="uAkses" value="hapus" /><span>Hapus Data</span></label>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" id="uAktif" checked style="width:auto;" />Aktif
+            </label>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-outline" onclick="closeUserModal()">Batal</button>
+            <button type="submit" class="btn-primary" id="btnUserSave">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# File & folder lokal yang tidak boleh ikut ke GitHub / Cloudflare
+db/
+*.sql
+*.bak
+contoh_cetak_struk.*
+deploy_cloudflare/
+deploy_cloudflare.zip
+sync_deploy_cloudflare.js
+
+# File sistem / editor / tool
+.DS_Store
+Thumbs.db
+desktop.ini
+node_modules/
+.wrangler/
+.dev.vars
+.env
+.env.*
+*.log
