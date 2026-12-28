@@ -1,13 +1,102 @@
 
     // =========================================================================
-    // KREDENSIAL SUPABASE
+    // KREDENSIAL SUPABASE (PRODUKSI & DEV TERPISAH)
+    // - URL biasa                    -> Database PRODUKSI
+    // - URL dengan ?dev=1            -> Database DEV (ada banner kuning MODE DEV)
     // =========================================================================
-    const SUPABASE_URL = 'https://dclmnzevmsegnisdqtey.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_iqQNH4rcYeuMPEYUI_yvqA_82VKO3VA';
+    const PROD_CONFIG = {
+      url: 'https://dclmnzevmsegnisdqtey.supabase.co',
+      key: 'sb_publishable_iqQNH4rcYeuMPEYUI_yvqA_82VKO3VA'
+    };
+    const DEV_CONFIG = {
+      url: 'https://wemtnlonwixkovzumbdp.supabase.co',
+      key: 'sb_publishable_1aHHwuudn2eKGJ6mFeTaDA_S8_WoXwF'
+    };
+    const DEV_MODE_KEY = 'restoapps_dev_mode';
+
+    function deteksiModeDev() {
+      try {
+        const q = new URLSearchParams(window.location.search);
+        if (q.get('dev') === '1') { sessionStorage.setItem(DEV_MODE_KEY, '1'); return true; }
+        if (q.get('dev') === '0') { sessionStorage.removeItem(DEV_MODE_KEY); return false; }
+        return sessionStorage.getItem(DEV_MODE_KEY) === '1';
+      } catch (e) {
+        return /[?&]dev=1(&|$)/.test(window.location.search);
+      }
+    }
+
+    const IS_DEV_MODE = deteksiModeDev();
+
+    // Di mode DEV, pisahkan localStorage aplikasi agar tidak bercampur cache produksi
+    if (IS_DEV_MODE && typeof Storage !== 'undefined') {
+      try {
+        const prefixDev = (k) => {
+          k = String(k);
+          if (k.startsWith('sb-') || k === DEV_MODE_KEY || k.startsWith('dev::')) return k;
+          return 'dev::' + k;
+        };
+        const origGet = Storage.prototype.getItem;
+        const origSet = Storage.prototype.setItem;
+        const origRemove = Storage.prototype.removeItem;
+        Storage.prototype.getItem = function (k) { return origGet.call(this, prefixDev(k)); };
+        Storage.prototype.setItem = function (k, v) { return origSet.call(this, prefixDev(k), String(v)); };
+        Storage.prototype.removeItem = function (k) { return origRemove.call(this, prefixDev(k)); };
+      } catch (e) { console.warn('Gagal isolasi storage DEV:', e); }
+    }
+
+    const SUPABASE_URL = IS_DEV_MODE ? DEV_CONFIG.url : PROD_CONFIG.url;
+    const SUPABASE_ANON_KEY = IS_DEV_MODE ? DEV_CONFIG.key : PROD_CONFIG.key;
 
     const sb = (SUPABASE_URL.startsWith('http') && !SUPABASE_ANON_KEY.includes('GANTI_'))
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
+
+    function pindahModeDev(aktifDev) {
+      try {
+        if (aktifDev) sessionStorage.setItem(DEV_MODE_KEY, '1');
+        else sessionStorage.removeItem(DEV_MODE_KEY);
+        const u = new URL(window.location.href);
+        u.searchParams.delete('dev');
+        if (aktifDev) u.searchParams.set('dev', '1');
+        window.location.href = u.toString();
+      } catch (e) {
+        window.location.href = aktifDev ? '?dev=1' : window.location.pathname;
+      }
+    }
+
+    function pasangPenandaModeEnv() {
+      try {
+        if (!IS_DEV_MODE) return;
+        if (!/\[DEV\]/.test(document.title)) document.title = '[DEV] ' + document.title;
+
+        if (!document.getElementById('devModeBanner')) {
+          const bar = document.createElement('div');
+          bar.id = 'devModeBanner';
+          bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483647;background:#f59e0b;color:#1c1917;border-top:2px solid #92400e;padding:6px 10px;font:700 12px/1.4 "Plus Jakarta Sans",Arial,sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center;box-shadow:0 -2px 10px rgba(0,0,0,.2);';
+          bar.innerHTML = '<span>MODE DEV — Database testing (' + DEV_CONFIG.url.replace(/^https?:\/\//, '').split('.')[0] + '), BUKAN data asli resto.</span>';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = 'Kembali ke Produksi';
+          btn.style.cssText = 'background:#1c1917;color:#fff;border:0;border-radius:6px;padding:4px 10px;font:700 11px/1.2 inherit;cursor:pointer;';
+          btn.onclick = () => pindahModeDev(false);
+          bar.appendChild(btn);
+          document.body.appendChild(bar);
+        }
+
+        const loginCard = document.querySelector('.login-card');
+        if (loginCard && !document.getElementById('devLoginBadge')) {
+          const badge = document.createElement('div');
+          badge.id = 'devLoginBadge';
+          badge.style.cssText = 'margin:0 0 10px;padding:6px 10px;border-radius:8px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;font:700 12px/1.3 Arial,sans-serif;text-align:center;';
+          badge.textContent = 'MODE DEV (Database Testing — Bukan Data Resto)';
+          const errBox = document.getElementById('loginError');
+          if (errBox && errBox.parentNode === loginCard) loginCard.insertBefore(badge, errBox);
+          else loginCard.appendChild(badge);
+        }
+      } catch (e) { console.warn(e); }
+    }
+
+    pasangPenandaModeEnv();
 
     const NOMINAL_ITEMS = ['PINJAM', 'CAFE'];
 
@@ -3891,7 +3980,7 @@
       const appBadge = cfg.app_subtitle || 'SANGKURIANG';
       const restoName = cfg.resto_name || 'Sangkuriang Resto';
 
-      document.title = restoName ? `${appName} - ${restoName}` : appName;
+      document.title = (typeof IS_DEV_MODE !== 'undefined' && IS_DEV_MODE ? '[DEV] ' : '') + (restoName ? `${appName} - ${restoName}` : appName);
       const elAppName = document.getElementById('sideAppName');
       const elBadge = document.getElementById('sideAppBadge');
       const elResto = document.getElementById('sideRestoName');

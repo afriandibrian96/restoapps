@@ -28,4 +28,12 @@ Buka `index.html` langsung di Chrome/Edge, atau jalankan server statis sederhana
 ## Catatan Keamanan
 
 File SQL database, backup data (`db/*.sql`), dan backup kode lama **sengaja tidak disertakan** di repository ini dan disimpan terpisah di komputer lokal agar tidak terekspos ke publik.
-# restoapps
+
+## Mode Development (DEV) vs Produksi
+
+Aplikasi memiliki dua koneksi database Supabase yang dipisahkan otomatis berdasarkan URL:
+
+- **Alamat biasa** (contoh `https://domain-anda/`): tersambung ke database **Produksi**. Tidak ada tombol/banner DEV sehingga kasir aman.
+- **Alamat dengan `?dev=1`** (contoh `https://domain-anda/?dev=1`): tersambung ke database **DEV** (`wemtnlonwixkovzumbdp`), menampilkan banner kuning **MODE DEV**, dan mengisolasi `localStorage` browser (`dev::`) agar cache tidak bercampur dengan produksi.
+- Klik tombol **Kembali ke Produksi** pada banner kuning untuk keluar dari mode DEV.
+
