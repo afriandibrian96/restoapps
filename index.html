@@ -7,49 +7,50 @@
   <script src="js/supabase.min.js"></script>
 
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/login.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/sidebar.css" />
+  <link rel="stylesheet" href="css/theme.css" />
 </head>
 <body>
   <!-- LOGIN VIEW -->
   <div id="loginView" class="login-view hidden">
-    <div class="login-card">
-      <div class="login-brand">
+    <main class="login-box" aria-label="Form Login">
+      <header class="login-header">
         <div class="login-logo" id="loginLogoBox"><i class="fa-solid fa-fire-burner"></i></div>
-        <h1 class="login-title" id="loginAppName">Kasir Resto</h1>
-        <p class="login-sub" id="loginAppSub">Sangkuriang Resto</p>
-      </div>
+        <div class="login-brand-text">
+          <h1 class="login-title" id="loginAppName">Kasir Resto</h1>
+          <p class="login-sub" id="loginAppSub">Sangkuriang Resto</p>
+        </div>
+      </header>
 
-      <div id="loginError" class="login-error"></div>
+      <div id="loginError" class="login-error" role="alert"></div>
 
       <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
         <div class="login-field">
           <label for="loginUsername">Username</label>
           <div class="login-input-wrap">
-            <i class="fa-solid fa-user"></i>
-            <input type="text" id="loginUsername" autocomplete="username" />
+            <input type="text" id="loginUsername" autocomplete="username" placeholder="Username" />
           </div>
         </div>
 
         <div class="login-field">
           <label for="loginPassword">Password</label>
           <div class="login-input-wrap">
-            <i class="fa-solid fa-lock"></i>
-            <input type="password" id="loginPassword" autocomplete="current-password" />
+            <input type="password" id="loginPassword" autocomplete="current-password" placeholder="Password" />
             <button type="button" class="login-eye" onclick="toggleLoginPass()" aria-label="Tampilkan password">
-              <i class="fa-solid fa-eye" id="loginEyeIcon"></i>
+              <i class="fa-regular fa-eye" id="loginEyeIcon"></i>
             </button>
           </div>
         </div>
 
-        <button type="submit" class="login-btn" id="btnLogin">
-          <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Sistem
-        </button>
+        <button type="submit" class="login-btn" id="btnLogin">Masuk</button>
       </form>
 
-      <div class="login-foot" id="loginFootText">POS &amp; Laporan Harian Resto</div>
-    </div>
+      <footer class="login-foot" id="loginFootText">POS &amp; Laporan Harian Resto</footer>
+    </main>
   </div>
 
   <div class="app-shell hidden" id="appShell">

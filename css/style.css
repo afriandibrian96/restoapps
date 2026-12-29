@@ -26,132 +26,13 @@
       --purple: #9333ea;
     }
 
-    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; padding: 0; background: var(--bg); color: var(--text); -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
     .hidden { display: none !important; }
     button, a, input, select { touch-action: manipulation; }
 
 
-    /* Login Screen (Hitam Legam & Oranye) */
-    .login-view {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px 14px;
-      background: radial-gradient(circle at top right, #27150a 0%, #09090b 55%, #000000 100%);
-    }
-    .login-card {
-      width: 100%;
-      max-width: 400px;
-      background: #111113;
-      border: 1px solid #27272a;
-      border-radius: 24px;
-      padding: 32px 26px 26px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
-      color: #f4f4f5;
-    }
-    .login-brand { text-align: center; margin-bottom: 24px; }
-    .login-logo {
-      width: 68px;
-      height: 68px;
-      border-radius: 18px;
-      margin: 0 auto 14px;
-      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 28px;
-      box-shadow: 0 8px 24px rgba(234, 88, 12, 0.35);
-      overflow: hidden;
-    }
-    .login-logo img { width: 100%; height: 100%; object-fit: cover; }
-    .login-title { margin: 0; font-size: 22px; font-weight: 700; color: #ffffff; }
-    .login-sub { margin: 4px 0 0; font-size: 13px; color: #a1a1aa; }
-    .login-error {
-      display: none;
-      background: rgba(225, 29, 72, 0.14);
-      border: 1px solid rgba(225, 29, 72, 0.45);
-      color: #fda4af;
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-size: 12.5px;
-      margin-bottom: 14px;
-      line-height: 1.4;
-    }
-    .login-error.show { display: block; }
-    .login-field { margin-bottom: 14px; }
-    .login-field label {
-      display: block;
-      font-size: 11.5px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #a1a1aa;
-      margin-bottom: 6px;
-    }
-    .login-input-wrap { position: relative; }
-    .login-input-wrap > i {
-      position: absolute;
-      left: 13px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: #71717a;
-      font-size: 14px;
-    }
-    .login-input-wrap input {
-      width: 100%;
-      padding: 11px 40px 11px 38px;
-      border-radius: 12px;
-      border: 1px solid #27272a;
-      background: #18181b;
-      color: #f4f4f5;
-      font-size: 15px;
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .login-input-wrap input:focus {
-      border-color: var(--accent-light);
-      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
-    }
-    .login-eye {
-      position: absolute;
-      right: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      color: #71717a;
-      font-size: 14px;
-      padding: 4px 6px;
-      cursor: pointer;
-    }
-    .login-eye:hover { color: #d4d4d8; }
-    .login-btn {
-      width: 100%;
-      margin-top: 6px;
-      padding: 12px 16px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(90deg, var(--accent) 0%, var(--accent-light) 100%);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(234, 88, 12, 0.35);
-      transition: opacity 0.15s ease;
-    }
-    .login-btn:hover { opacity: 0.94; }
-    .login-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .login-foot {
-      margin-top: 20px;
-      padding-top: 14px;
-      border-top: 1px solid #27272a;
-      text-align: center;
-      font-size: 11.5px;
-      color: #71717a;
-    }
+    /* Login Screen dipisahkan ke css/login.css */
     .sidebar-foot-col {
       display: flex;
       flex-direction: column;
@@ -1170,111 +1051,7 @@
       box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.16);
     }
 
-    /* Dashboard Ringkas - Tema Sangkuriang Resto */
-    .dash-wrap { display: flex; flex-direction: column; gap: 12px; }
-    .dash-kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 10px;
-    }
-    @media (max-width: 1180px) { .dash-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-    @media (max-width: 640px) { .dash-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .dash-kpi-clickable { transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; } .dash-kpi-clickable:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 6px 18px rgba(249,115,22,0.12); }
-    .dash-kpi {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 16px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .dash-kpi-lbl {
-      font-size: 12.5px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-    .dash-kpi-val {
-      font-size: 22px;
-      font-weight: 800;
-      color: var(--text-dark);
-      font-variant-numeric: tabular-nums;
-      line-height: 1.2;
-    }
-    .dash-kpi-val.orange { color: var(--accent); }
-    .dash-kpi-val.green { color: var(--green); }
-    .dash-kpi-val.red { color: var(--red); }
-    .dash-kpi-sub { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
-
-    .dash-detail-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-    @media (max-width: 820px) { .dash-detail-grid { grid-template-columns: 1fr; } }
-    .dash-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .dash-panel[role="button"] { transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; }
-    .dash-panel[role="button"]:hover, .dash-panel[role="button"]:active, .dash-panel[role="button"]:focus-visible,
-    .dash-kpi-clickable:active, .dash-kpi-clickable:focus-visible { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 6px 18px rgba(249,115,22,0.12); outline: none; }
-    .dash-panel-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 16.5px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--text-dark);
-    }
-    .dash-panel-head i { color: var(--accent); }
-    .dash-kv-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 15.5px;
-    }
-    .dash-kv-lbl { color: var(--muted); }
-    .dash-kv-val { font-weight: 700; color: var(--text-dark); font-variant-numeric: tabular-nums; }
-    .dash-kv-val.orange { color: var(--accent); }
-    .dash-kv-val.green { color: var(--green); }
-    .dash-kv-val.red { color: var(--red); }
-    .dash-bar-track {
-      width: 100%;
-      height: 7px;
-      background: #f1f5f9;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .dash-bar-fill {
-      height: 100%;
-      background: var(--accent-grad);
-      border-radius: 999px;
-      transition: width 0.3s ease;
-    }
-    .dash-pct-pill {
-      background: #fff7ed;
-      color: var(--accent);
-      border: 1px solid #fed7aa;
-      padding: 3px 11px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 14px;
-      font-variant-numeric: tabular-nums;
-    }
+    /* Dashboard Ringkas dipisahkan ke css/dashboard.css */
 
     /* Font Plus Jakarta Sans tebal (tanpa huruf kurus) khusus untuk menu Rekap */
     #rekapTableWrap,
@@ -1318,20 +1095,11 @@
       .kwt-bukti-sheet {
         font-size: 15.5px !important;
       }
-      .login-title { font-size: 24px !important; }
-      .login-sub, .login-foot, .login-field label { font-size: 13.5px !important; }
-      .login-input-wrap input, .login-btn { font-size: 16px !important; }
 
       .brand-title { font-size: 16px !important; }
       .user-name { font-size: 14.5px !important; }
       .user-sub, .btn-logout { font-size: 13.5px !important; }
 
-      .dash-kpi-lbl { font-size: 13.5px !important; }
-      .dash-kpi-val { font-size: 23px !important; }
-      .dash-kpi-sub { font-size: 13px !important; }
-      .dash-panel-head { font-size: 17.5px !important; }
-      .dash-kv-row { font-size: 16px !important; }
-      .dash-pct-pill { font-size: 14.5px !important; }
 
       .rekap-card h3 { font-size: 16px !important; }
       .rekap-row, .rekap-nama, .rekap-nilai { font-size: 15px !important; }
@@ -1840,27 +1608,4 @@
     @media (prefers-reduced-motion: reduce) { .lap-reset.putar i { animation: none; } }
 
 
-/* ---------- CSS Blok 2 (tampilan kartu dashboard) ---------- */
-/* Tampilan kartu dashboard */
-.dash-wrap .dash-kpi{--c:#475569;--bg:#f1f5f9;background:linear-gradient(160deg,var(--bg),#fff 70%);border:1px solid color-mix(in srgb,var(--c) 22%,#fff);border-radius:18px;position:relative;overflow:hidden}
-.dash-wrap .dash-kpi:nth-child(1){--c:#ea580c;--bg:#ffedd5}
-.dash-wrap .dash-kpi:nth-child(2){--c:#2563eb;--bg:#dbeafe}
-.dash-wrap .dash-kpi:nth-child(3){--c:#7c3aed;--bg:#ede9fe}
-.dash-wrap .dash-kpi:nth-child(4){--c:#e11d48;--bg:#ffe4e6}
-.dash-wrap .dash-kpi-lbl{display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0}
-.dash-wrap .dash-kpi-lbl i{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:11px;background:var(--c);color:#fff;font-size:15px}
-.dash-wrap .dash-kpi-val{margin-top:10px}
-.dash-wrap .dash-kpi:nth-child(5){background:linear-gradient(145deg,#047857,#064e3b);border-color:#064e3b;--c:rgba(255,255,255,.18)}
-.dash-wrap .dash-kpi:nth-child(5) .dash-kpi-lbl,.dash-wrap .dash-kpi:nth-child(5) .dash-kpi-val,.dash-wrap .dash-kpi:nth-child(5) span{color:#fff!important}
-.dash-wrap .dash-panel{border-radius:18px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
-.dash-wrap .dash-panel-head{text-transform:none;letter-spacing:0;padding-bottom:10px;border-bottom:1px solid var(--border)}
-.dash-wrap .dash-panel-head i{display:inline-grid;place-items:center;width:34px;height:34px;margin-right:8px;border-radius:10px;background:#ffedd5}
-.dash-wrap .dash-bar-track{display:block;height:12px;border-radius:99px;background:#eef2f7;overflow:hidden}
-.dash-wrap .dash-bar-fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#fb923c,#ea580c)}
-@media (max-width:640px){.dash-wrap .dash-kpi:nth-child(5){grid-column:1/-1}}
 
-
-/* ---------- CSS Blok 3 (lis dan bayangan panel dashboard) ---------- */
-/* Lis dan bayangan panel dashboard */
-.dash-wrap .dash-panel{border:1.5px solid color-mix(in srgb,var(--p) 40%,#fff);border-top:5px solid var(--p);box-shadow:0 10px 24px -8px color-mix(in srgb,var(--p) 35%,transparent),0 2px 6px rgba(15,23,42,.08)}
-.dash-wrap .dash-panel-head i{color:var(--p);background:color-mix(in srgb,var(--p) 14%,#fff)}

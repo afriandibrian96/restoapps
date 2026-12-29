@@ -1,0 +1,248 @@
+/* ==========================================================================
+   GLOBAL APP THEME — Midnight Purple & Neon Gradient Dashboard Theme
+   ========================================================================== */
+
+:root {
+  --bg: #17162e;
+  --surface: rgba(26, 24, 52, 0.82);
+  --surface-soft: rgba(255, 255, 255, 0.05);
+  --border: rgba(255, 255, 255, 0.09);
+  --accent: #ec4899;
+  --accent-light: #f472b6;
+  --accent-dark: #db2777;
+  --accent-soft: rgba(236, 72, 153, 0.16);
+  --text: #e2e8f0;
+  --text-dark: #ffffff;
+  --muted: #94a3b8;
+  --green: #2dd4bf;
+  --blue: #60a5fa;
+  --amber: #facc15;
+  --red: #fb7185;
+  --purple: #a78bfa;
+}
+
+body {
+  background:
+    radial-gradient(900px circle at 18% 12%, rgba(168, 56, 120, 0.34), transparent 55%),
+    radial-gradient(800px circle at 88% 82%, rgba(56, 102, 214, 0.28), transparent 55%),
+    radial-gradient(700px circle at 60% 35%, rgba(109, 40, 128, 0.22), transparent 60%),
+    linear-gradient(145deg, #241938 0%, #171832 52%, #12152b 100%);
+  background-attachment: fixed;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---------- Topbar ---------- */
+.topbar {
+  background: rgba(24, 22, 48, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
+}
+
+.page-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+}
+
+.btn-menu {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+}
+
+.btn-menu:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.date-pill {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 14px;
+  color: #ffffff;
+}
+
+.date-pill i {
+  color: #cbd5e1;
+}
+
+.date-pill input[type="date"] {
+  color: #ffffff;
+  color-scheme: dark;
+}
+
+/* ---------- Content Area ---------- */
+.content-area {
+  padding: 20px 24px 28px;
+  gap: 16px;
+}
+
+/* ---------- Kasir Subtabs ---------- */
+.kasir-subtabs {
+  background: rgba(20, 19, 42, 0.75);
+  border: 1px solid var(--border);
+  padding: 4px;
+  border-radius: 12px;
+  gap: 4px;
+}
+
+.kasir-subtab {
+  border-radius: 9px;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.kasir-subtab:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.kasir-subtab.active {
+  background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(236, 72, 153, 0.3);
+}
+
+/* ---------- Buttons ---------- */
+.btn-primary {
+  background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+  border-radius: 10px;
+  font-weight: 600;
+  color: #ffffff;
+  box-shadow: 0 6px 18px -4px rgba(236, 72, 153, 0.45);
+}
+
+.btn-primary:hover {
+  filter: brightness(1.08);
+}
+
+.btn-outline {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: #e2e8f0;
+  font-weight: 600;
+}
+
+.btn-outline:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+/* ---------- Cards & Tables ---------- */
+.card,
+.table-card {
+  background: rgba(26, 24, 52, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.38);
+  color: var(--text);
+}
+
+.table-card {
+  overflow: hidden;
+}
+
+.table-head {
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--border);
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.table-wrap thead th {
+  background: rgba(15, 14, 34, 0.65);
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+}
+
+.table-wrap tbody tr:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.table-wrap tbody td {
+  color: #e2e8f0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-variant-numeric: tabular-nums;
+}
+
+.table-wrap tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ---------- Inputs & Selects ---------- */
+.app-shell input[type="text"],
+.app-shell input[type="number"],
+.app-shell input[type="password"],
+.app-shell input[type="email"],
+.app-shell input[type="search"],
+.app-shell input[type="date"],
+.app-shell select,
+.app-shell textarea {
+  background: rgba(15, 14, 34, 0.65);
+  color: #ffffff;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color-scheme: dark;
+}
+
+.app-shell input:focus,
+.app-shell select:focus,
+.app-shell textarea:focus {
+  outline: none;
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+}
+
+/* ---------- Modals ---------- */
+.modal-bg {
+  background: rgba(10, 10, 24, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.modal {
+  background: #1c1a38;
+  color: #e2e8f0;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 28px 60px -16px rgba(0, 0, 0, 0.6);
+}
+
+.modal-head {
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-head h3 {
+  color: #ffffff;
+}
+
+.modal-close {
+  color: #cbd5e1;
+}
+
+.modal-close:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+@media (max-width: 768px) {
+  .content-area {
+    padding: 14px 12px 24px;
+    gap: 12px;
+  }
+}

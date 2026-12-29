@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Pesan Menu - Sangkuriang Resto</title>
+  <script src="js/supabase.min.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/order.css" />
+</head>
+<body>
+  <div class="ord-app">
+    <!-- HERO BANNER RESTO -->
+    <header class="ord-header">
+      <div class="ord-header-bg" aria-hidden="true"></div>
+      <div class="ord-container ord-header-inner">
+        <div class="ord-brand">
+          <div class="ord-logo" id="ordLogo"><i class="fa-solid fa-fire-burner"></i></div>
+          <div class="ord-brand-text">
+            <div class="ord-open-tag"><span class="ord-live-dot"></span> Buka &amp; Siap Melayani</div>
+            <h1 id="ordRestoName">Sangkuriang Resto</h1>
+            <p id="ordRestoSub">Kuliner Khas Sunda • Pesan langsung dari meja Anda</p>
+          </div>
+        </div>
+        <div class="ord-header-right">
+          <div class="ord-tagline-badge">Ahlinya <em>Sup Ikan</em> Subang</div>
+          <button type="button" class="ord-history-btn hidden" id="ordHistoryBtn" onclick="openOrderHistory()">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span>Riwayat</span>
+            <b id="ordHistoryCount">0</b>
+          </button>
+          <div class="ord-table-badge hidden" id="ordTableBadge">
+            <i class="fa-solid fa-chair"></i>
+            <span id="ordTableBadgeText">Meja</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- STEP 1: FOKUS PILIH MENU -->
+    <main class="ord-container ord-main">
+      <div class="ord-toolbar">
+        <div class="ord-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="ordSearchInput" placeholder="Cari Gurame, Nila, Ayam, Minuman..." autocomplete="off" />
+        </div>
+        <div class="ord-cats" id="ordCatTabs"></div>
+      </div>
+
+      <!-- MENU FAVORIT STRIP -->
+      <section id="ordFeaturedWrap" class="ord-featured hidden">
+        <div class="ord-sec-head">
+          <h2><i class="fa-solid fa-star"></i> Menu Favorit</h2>
+          <span>Paling sering dipesan</span>
+        </div>
+        <div id="ordFeaturedRow" class="ord-featured-row"></div>
+      </section>
+
+      <div class="ord-sec-head" id="ordAllHead">
+        <h2 id="ordSectionTitle">Semua Menu</h2>
+        <span id="ordMenuCount"></span>
+      </div>
+
+      <div id="ordMenuState" class="ord-state">
+        <i class="fa-solid fa-spinner fa-spin"></i>
+        <span>Memuat daftar menu...</span>
+      </div>
+
+      <div id="ordMenuGrid" class="ord-menu-list"></div>
+    </main>
+
+    <!-- BAR MELAYANG BAWAH (MUNCUL SAAT ADA ITEM) -->
+    <div id="ordMobileBar" class="ord-bottom-bar hidden" onclick="toggleMobileCart(true)">
+      <div class="ord-bottom-inner">
+        <div class="ord-bottom-left">
+          <span class="ord-bottom-count" id="ordMobileCount">0</span>
+          <div>
+            <div class="ord-bottom-total" id="ordMobileTotal">Rp 0</div>
+            <div class="ord-bottom-hint">Ketuk untuk lanjut pesan</div>
+          </div>
+        </div>
+        <span class="ord-bottom-cta">Lanjut Pesan <i class="fa-solid fa-arrow-right"></i></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: MODAL CHECKOUT (MUNCUL SAAT KLIK LANJUT PESAN) -->
+  <div id="ordSheetBackdrop" class="ord-backdrop" onclick="toggleMobileCart(false)"></div>
+  <aside id="ordCartPanel" class="ord-checkout-modal" aria-label="Konfirmasi Pesanan">
+    <div class="ord-cart-head">
+      <h2>Konfirmasi Pesanan</h2>
+      <button type="button" class="ord-sheet-close" onclick="toggleMobileCart(false)" aria-label="Tutup">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="ord-modal-scroll">
+      <div id="ordCartList" class="ord-cart-list"></div>
+
+      <form id="ordCheckoutForm" class="ord-checkout" onsubmit="submitPublicOrder(event)" novalidate>
+        <div class="ord-type-toggle">
+          <button type="button" class="ord-type-btn active" data-type="Makan di Tempat" onclick="setOrderType('Makan di Tempat')">
+            Makan di Tempat
+          </button>
+          <button type="button" class="ord-type-btn" data-type="Bungkus" onclick="setOrderType('Bungkus')">
+            Bungkus
+          </button>
+        </div>
+
+        <div class="ord-form-row">
+          <div class="ord-field">
+            <label for="ordNama">Nama Anda *</label>
+            <input type="text" id="ordNama" placeholder="Contoh: Budi" required />
+          </div>
+          <div class="ord-field" id="ordMejaWrap">
+            <label for="ordMeja">No. Meja *</label>
+            <input type="text" id="ordMeja" placeholder="Contoh: 5" />
+          </div>
+        </div>
+
+        <div class="ord-field">
+          <label>Pembayaran</label>
+          <div class="ord-pay-row">
+            <label class="ord-pay-opt">
+              <input type="radio" name="ordMetode" value="Cash" checked />
+              <span>Cash di Kasir</span>
+            </label>
+            <label class="ord-pay-opt">
+              <input type="radio" name="ordMetode" value="QRIS" />
+              <span>QRIS</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="ord-field">
+          <label for="ordCatatan">Catatan (opsional)</label>
+          <input type="text" id="ordCatatan" placeholder="Contoh: tidak pedas" />
+        </div>
+
+        <div id="ordFormError" class="ord-error hidden"></div>
+
+        <div class="ord-summary">
+          <div class="ord-summary-row">
+            <span>Total (<b id="ordTotalQty">0 item</b>)</span>
+            <strong id="ordTotalPrice">Rp 0</strong>
+          </div>
+        </div>
+
+        <button type="submit" id="ordSubmitBtn" class="ord-submit-btn" disabled>
+          <span>Kirim Pesanan</span>
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- STEP 3: BUKTI PESANAN BERHASIL -->
+  <div id="ordSuccessModal" class="ord-modal-bg hidden" role="dialog" aria-modal="true">
+    <div class="ord-modal">
+      <div class="ord-success-icon"><i class="fa-solid fa-check"></i></div>
+      <h2>Pesanan Terkirim!</h2>
+      <p class="ord-success-sub">Pesanan Anda sudah masuk ke dapur &amp; kasir. Mohon ditunggu ya.</p>
+      <div class="ord-receipt" id="ordReceiptBox"></div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="ord-btn-sec" onclick="openOrderHistoryFromSuccess()">
+          <i class="fa-solid fa-clock-rotate-left"></i> Lacak Pesanan
+        </button>
+        <button type="button" class="ord-submit-btn" onclick="resetAfterOrder()">
+          Pesan Lagi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RIWAYAT & STATUS PESANAN (TERSIMPAN DI PERANGKAT) -->
+  <div id="ordHistoryBackdrop" class="ord-backdrop" onclick="closeOrderHistory()"></div>
+  <aside id="ordHistoryModal" class="ord-checkout-modal" aria-label="Riwayat Pesanan Saya">
+    <div class="ord-cart-head">
+      <h2><i class="fa-solid fa-receipt" style="margin-right:8px;color:#4ade80;"></i>Riwayat Pesanan</h2>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button type="button" class="ord-sheet-close" id="ordRefreshHistBtn" onclick="refreshOrderStatuses()" title="Cek status terbaru">
+          <i class="fa-solid fa-rotate"></i>
+        </button>
+        <button type="button" class="ord-sheet-close" onclick="closeOrderHistory()" aria-label="Tutup">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+    <div class="ord-modal-scroll">
+      <div id="ordHistoryList" class="ord-history-list"></div>
+    </div>
+  </aside>
+
+  <script src="js/order.js"></script>
+</body>
+</html>
