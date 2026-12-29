@@ -5477,7 +5477,9 @@ function enterApp(user) {
 
 const KOLOM_USER = 'id,username,nama,role,akses,aktif';
 function emailStaf(username) {
-  return String(username || '').toLowerCase().replace(/[^a-z0-9._-]/g, '') + '@sangkuriang.local';
+  const raw = String(username || '').trim().toLowerCase();
+  if (raw.includes('@')) return raw;
+  return raw.replace(/[^a-z0-9._-]/g, '') + '@sangkuriang.local';
 }
 
 async function handleLogin(e) {
