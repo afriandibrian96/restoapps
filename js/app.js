@@ -5225,38 +5225,101 @@ function tandaiSudahCetak(id) {
   saveAutoPrintedSet(set);
 }
 
-// Pesanan baru menunggu di tombol ini; sekali ketuk semuanya dikirim ke RawBT
+// Pesanan baru menunggu di tombol ringkas di pojok kanan bawah; klik untuk pilih pesanan yang dicetak
 function tampilTombolCetakPesanan() {
   let el = document.getElementById('autoPrintTertunda');
-  if (!autoPrintBtQueue.length) { if (el) el.remove(); return; }
+  let picker = document.getElementById('autoPrintPicker');
+  if (!autoPrintBtQueue.length) {
+    if (el) el.remove();
+    if (picker) picker.remove();
+    return;
+  }
   if (!el) {
     el = document.createElement('button');
     el.type = 'button';
     el.id = 'autoPrintTertunda';
-    el.className = 'btn-primary';
-    el.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom, 0px));z-index:100000;justify-content:center;';
-    el.onclick = cetakPesananTertunda;
+    el.className = 'ap-float-btn';
+    el.onclick = toggleAutoPrintPicker;
     document.body.appendChild(el);
   }
   el.innerHTML = '<i class="fa-solid fa-print"></i><span>Cetak Pesanan (' + autoPrintBtQueue.length + ')</span>';
+  if (picker) renderAutoPrintPicker();
+}
+
+function toggleAutoPrintPicker() {
+  let picker = document.getElementById('autoPrintPicker');
+  if (picker) { picker.remove(); return; }
+  picker = document.createElement('div');
+  picker.id = 'autoPrintPicker';
+  picker.className = 'ap-picker';
+  document.body.appendChild(picker);
+  renderAutoPrintPicker();
+}
+
+function renderAutoPrintPicker() {
+  const picker = document.getElementById('autoPrintPicker');
+  if (!picker) return;
+  if (!autoPrintBtQueue.length) { picker.remove(); return; }
+
+  const rowsHtml = autoPrintBtQueue.map((o, idx) => {
+    const jml = Array.isArray(o.items) ? o.items.reduce((a, x) => a + (Number(x.qty) || 1), 0) : 1;
+    const meja = escapeHtml(o.meja || 'Tanpa Meja');
+    const waktu = escapeHtml(o.waktu || '');
+    return `
+      <div class="ap-picker-item">
+        <div class="ap-picker-info">
+          <div class="ap-picker-title">${meja}</div>
+          <div class="ap-picker-sub">${waktu ? waktu + ' • ' : ''}${jml} item</div>
+        </div>
+        <button type="button" class="btn-primary" style="padding:6px 12px;font-size:12px;" onclick="cetakSatuPesananTertunda(${idx})">
+          <i class="fa-solid fa-print"></i> Cetak
+        </button>
+      </div>`;
+  }).join('');
+
+  picker.innerHTML = `
+    <div class="ap-picker-head">
+      <span>Pilih Pesanan Dicetak (${autoPrintBtQueue.length})</span>
+      <button type="button" class="modal-close" style="width:26px;height:26px;font-size:13px;" onclick="toggleAutoPrintPicker()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="ap-picker-list">${rowsHtml}</div>
+    <div class="ap-picker-foot">
+      <button type="button" class="btn-primary" style="flex:1;justify-content:center;padding:8px 12px;font-size:12.5px;" onclick="cetakPesananTertunda()">
+        <i class="fa-solid fa-print"></i> Cetak Semua (${autoPrintBtQueue.length})
+      </button>
+    </div>`;
+}
+
+function prosesCetakAntrean(antrean) {
+  if (/Android/i.test(navigator.userAgent)) {
+    const bagian = antrean.map(buildAutoOrderEscPosBytes);
+    const bytes = new Uint8Array(bagian.reduce((n, x) => n + x.length, 0));
+    let posisi = 0;
+    bagian.forEach(x => { bytes.set(x, posisi); posisi += x.length; });
+    kirimKeRawbt(bytes);
+  } else {
+    cetakLewatFrame(buildPesananAutoPrintHtml(antrean));
+  }
+}
+
+function cetakSatuPesananTertunda(idx) {
+  const o = autoPrintBtQueue[idx];
+  if (!o) return;
+  try {
+    prosesCetakAntrean([o]);
+    tandaiSudahCetak(o.id);
+    autoPrintBtQueue.splice(idx, 1);
+    tampilTombolCetakPesanan();
+  } catch (err) {
+    alert('Gagal cetak pesanan: ' + (err && err.message ? err.message : err));
+  }
 }
 
 function cetakPesananTertunda() {
   if (!autoPrintBtQueue.length) return;
   try {
     const antrean = autoPrintBtQueue.slice();
-    if (/Android/i.test(navigator.userAgent)) {
-      // HP/tablet Android: kirim ESC/POS langsung ke RawBT
-      const bagian = antrean.map(buildAutoOrderEscPosBytes);
-      const bytes = new Uint8Array(bagian.reduce((n, x) => n + x.length, 0));
-      let posisi = 0;
-      bagian.forEach(x => { bytes.set(x, posisi); posisi += x.length; });
-      kirimKeRawbt(bytes);
-    } else {
-      // Laptop/PC Windows (misalnya printer Rongta via driver Windows):
-      // cetak HTML sesuai contoh lewat dialog Print browser (pilih printer thermal)
-      cetakLewatFrame(buildPesananAutoPrintHtml(antrean));
-    }
+    prosesCetakAntrean(antrean);
     antrean.forEach(o => tandaiSudahCetak(o.id));
     autoPrintBtQueue = [];
     tampilTombolCetakPesanan();
