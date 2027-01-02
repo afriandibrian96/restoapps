@@ -70,6 +70,7 @@
       </div>
 
       <nav class="tabs" id="sidebarMenu">
+        <div class="sb-group-lbl">Utama</div>
         <button type="button" class="tab-btn" data-tab="dashboard" onclick="switchTab('dashboard')">
           <i class="fa-solid fa-chart-line"></i><span>Dashboard</span>
         </button>
@@ -79,6 +80,8 @@
         <button type="button" class="tab-btn" data-tab="waitress" onclick="switchTab('waitress')">
           <i class="fa-solid fa-clipboard-list"></i><span>Taking Order</span>
         </button>
+
+        <div class="sb-group-lbl">Keuangan</div>
         <button type="button" class="tab-btn" data-tab="jurnal" onclick="switchTab('jurnal')">
           <i class="fa-solid fa-book"></i><span>Jurnal</span>
         </button>
@@ -91,6 +94,8 @@
         <button type="button" class="tab-btn hidden" data-tab="laporan" onclick="switchTab('laporan')">
           <i class="fa-solid fa-file-lines"></i><span>Laporan</span>
         </button>
+
+        <div class="sb-group-lbl">Operasional</div>
         <button type="button" class="tab-btn" data-tab="pengiriman_bahan" onclick="switchTab('pengiriman_bahan')">
           <i class="fa-solid fa-truck-ramp-box"></i><span>Pengiriman Bahan Baku &amp; Pembayaran</span>
         </button>
@@ -103,6 +108,8 @@
         <button type="button" class="tab-btn" data-tab="kwitansi" onclick="switchTab('kwitansi')">
           <i class="fa-solid fa-file-invoice"></i><span>Invoice &amp; Kwitansi Pembayaran</span>
         </button>
+
+        <div class="sb-group-lbl">Pengaturan</div>
         <button type="button" class="tab-btn" data-tab="master" onclick="switchTab('master')">
           <i class="fa-solid fa-sliders"></i><span>Master</span>
         </button>
@@ -145,6 +152,9 @@
           </div>
           <button type="button" class="btn-outline btn-refresh" id="btnSinkron" onclick="sinkronData()" title="Ambil data terbaru tanpa muat ulang halaman">
             <i class="fa-solid fa-rotate"></i><span>Sinkron</span>
+          </button>
+          <button type="button" class="btn-outline" id="btnThemePicker" onclick="toggleThemePopover(event)" title="Ubah Tema Tampilan">
+            <i class="fa-solid fa-palette"></i><span>Tema</span>
           </button>
 
         </div>
@@ -247,6 +257,30 @@
         <div id="tablesArea" style="display:flex;flex-direction:column;gap:16px;"></div>
       </div>
     </div>
+
+    <!-- MOBILE APP BOTTOM NAVBAR (Tampil otomatis di layar HP <= 900px) -->
+    <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Navigasi Mobile">
+      <button type="button" class="mbn-item" data-mbn="dashboard" onclick="switchTab('dashboard')">
+        <i class="fa-solid fa-chart-line"></i>
+        <span>Dashboard</span>
+      </button>
+      <button type="button" class="mbn-item active" data-mbn="kasir" onclick="openKasirTab()">
+        <i class="fa-solid fa-store"></i>
+        <span>Kasir</span>
+      </button>
+      <button type="button" class="mbn-item" data-mbn="waitress" onclick="switchTab('waitress')">
+        <i class="fa-solid fa-clipboard-list"></i>
+        <span>Order</span>
+      </button>
+      <button type="button" class="mbn-item" data-mbn="rekap" onclick="switchTab('rekap')">
+        <i class="fa-solid fa-table-list"></i>
+        <span>Rekap</span>
+      </button>
+      <button type="button" class="mbn-item" data-mbn="more" onclick="toggleSidebar(true)">
+        <i class="fa-solid fa-bars"></i>
+        <span>Menu</span>
+      </button>
+    </nav>
   </div>
 
   <!-- Modal Tambah / Edit -->
@@ -873,5 +907,6 @@
   </div>
 
   <script src="js/app.js"></script>
+  <script src="js/theme-switcher.js"></script>
 </body>
 </html>

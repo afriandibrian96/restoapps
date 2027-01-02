@@ -1,32 +1,82 @@
 /* ==========================================================================
-   SIDEBAR NAVIGATION — Exact Midnight Plum-Navy Reference Style
+   SIDEBAR NAVIGATION — MartabakApps Design System
+   Deep Slate (#0f172a) + Emerald Brand Active Pill
    ========================================================================== */
 
 .sidebar {
-  --sb-bg: linear-gradient(180deg, #34264a 0%, #232245 45%, #161836 100%);
-  --sb-border: rgba(255, 255, 255, 0.09);
-  --sb-text: rgba(255, 255, 255, 0.84);
-  --sb-text-strong: #ffffff;
-  --sb-icon: rgba(255, 255, 255, 0.9);
+  --sb-bg: #0f172a;
+  --sb-bg-2: #1e293b;
+  --sb-ink: #f8fafc;
+  --sb-muted: #94a3b8;
+  --sb-line: rgba(148, 163, 184, 0.14);
+  --sb-hover: rgba(255, 255, 255, 0.06);
 
-  width: 252px;
+  width: 258px;
   background: var(--sb-bg);
-  color: var(--sb-text);
-  border-right: 1px solid var(--sb-border);
-  box-shadow: 6px 0 30px rgba(0, 0, 0, 0.32);
+  color: var(--sb-ink);
+  border-right: 1px solid var(--sb-line);
+  box-shadow: 4px 0 24px rgba(15, 23, 42, 0.08);
 }
 
 .sidebar.collapsed {
-  width: 0;
-  border-right: none;
-  box-shadow: none;
+  width: 76px;
+  overflow: hidden;
+}
+
+@media (min-width: 901px) {
+  .sidebar.collapsed .sidebar-head {
+    padding: 18px 0 16px;
+    justify-content: center;
+  }
+
+  .sidebar.collapsed .brand-group > div:last-child,
+  .sidebar.collapsed .sb-group-lbl,
+  .sidebar.collapsed .tab-btn span,
+  .sidebar.collapsed .sidebar-user-row > div:last-child,
+  .sidebar.collapsed .btn-logout span {
+    display: none;
+  }
+
+  .sidebar.collapsed .tabs {
+    padding: 12px 10px;
+    align-items: center;
+  }
+
+  .sidebar.collapsed .tab-btn {
+    width: 48px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .sidebar.collapsed .tab-btn i {
+    font-size: 16px;
+  }
+
+  .sidebar.collapsed .sidebar-foot-col {
+    padding: 12px 10px;
+    align-items: center;
+  }
+
+  .sidebar.collapsed .sidebar-user-row {
+    padding: 6px;
+    justify-content: center;
+  }
+
+  .sidebar.collapsed .btn-logout {
+    width: 46px;
+    height: 38px;
+    padding: 0;
+    justify-content: center;
+  }
 }
 
 /* ---------- Header / Brand ---------- */
 .sidebar-head {
-  padding: 20px 20px 18px;
-  border-bottom: 1px solid var(--sb-border);
-  background: rgba(255, 255, 255, 0.02);
+  padding: 18px 18px 16px;
+  border-bottom: 1px solid var(--sb-line);
+  background: transparent;
 }
 
 .brand-group {
@@ -34,13 +84,13 @@
 }
 
 .brand-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #f59e0b 0%, #ec4899 100%);
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
   color: #ffffff;
-  font-size: 16px;
-  box-shadow: 0 6px 16px rgba(236, 72, 153, 0.35);
+  font-size: 17px;
+  box-shadow: 0 8px 20px -8px rgba(5, 150, 105, 0.55);
   overflow: hidden;
 }
 
@@ -48,34 +98,53 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 10px;
+  border-radius: 12px;
   display: block;
 }
 
 .brand-title {
   font-size: 15px;
   font-weight: 700;
-  letter-spacing: normal;
-  text-transform: none;
-  color: #ffffff;
+  letter-spacing: -0.01em;
+  color: #f8fafc;
   line-height: 1.25;
 }
 
 .brand-badge {
   margin-top: 3px;
   padding: 2px 7px;
-  border-radius: 5px;
-  background: rgba(255, 255, 255, 0.12);
-  color: #f8fafc;
+  border-radius: 6px;
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
   font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: normal;
 }
 
 /* ---------- Menu List ---------- */
 .tabs {
-  padding: 0;
-  gap: 0;
+  padding: 10px 10px 14px;
+  gap: 3px;
+}
+
+.sb-group-lbl {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #64748b;
+  padding: 12px 12px 4px;
+}
+
+.sb-group-lbl:first-child {
+  padding-top: 4px;
+}
+
+[data-sidebar='light'] .sb-group-lbl {
+  color: #94a3b8;
+}
+
+[data-sidebar='brand'] .sb-group-lbl {
+  color: rgba(255, 255, 255, 0.58);
 }
 
 .tabs::-webkit-scrollbar {
@@ -83,47 +152,38 @@
 }
 
 .tabs::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(148, 163, 184, 0.25);
   border-radius: 999px;
 }
 
 .tab-btn {
   position: relative;
   width: 100%;
-  padding: 13px 18px;
-  border-radius: 0;
-  border-bottom: 1px solid var(--sb-border);
+  padding: 10px 13px;
+  border-radius: 11px;
+  border-bottom: none;
   background: transparent;
-  color: var(--sb-text);
+  color: var(--sb-muted);
   font-size: 13.5px;
   font-weight: 500;
-  letter-spacing: normal;
-  text-transform: none;
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 12px;
   text-align: left;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .tab-btn::after {
-  content: "\f105";
-  font-family: "Font Awesome 6 Free";
-  font-weight: 900;
-  margin-left: auto;
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.32);
-  flex-shrink: 0;
-  transition: color 0.15s ease, transform 0.15s ease;
+  display: none;
 }
 
 .tab-btn i {
-  width: 22px;
+  width: 18px;
   text-align: center;
-  font-size: 16px;
-  color: var(--sb-icon);
-  opacity: 0.88;
+  font-size: 15px;
+  color: var(--sb-muted);
   flex-shrink: 0;
+  transition: color 0.15s ease;
 }
 
 .tab-btn span {
@@ -133,53 +193,47 @@
 }
 
 .tab-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--sb-hover);
   color: #ffffff;
 }
 
-.tab-btn:hover::after {
-  color: rgba(255, 255, 255, 0.75);
-  transform: translateX(2px);
+.tab-btn:hover i {
+  color: #ffffff;
 }
 
 .tab-btn.active {
-  background: rgba(255, 255, 255, 0.15);
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
   color: #ffffff;
-  font-weight: 700;
-  box-shadow: inset 3px 0 0 #f472b6;
+  font-weight: 600;
+  box-shadow: 0 8px 20px -8px rgba(5, 150, 105, 0.55);
 }
 
 .tab-btn.active i {
-  color: #ffffff;
-  opacity: 1;
-}
-
-.tab-btn.active::after {
   color: #ffffff;
 }
 
 /* ---------- Footer / User & Logout ---------- */
 .sidebar-foot-col {
-  padding: 12px 14px calc(14px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--sb-border);
-  background: rgba(16, 17, 40, 0.9);
+  padding: 12px 12px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--sb-line);
+  background: var(--sb-bg);
   gap: 8px;
 }
 
 .sidebar-user-row {
-  padding: 9px 11px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--sb-border);
+  padding: 9px 10px;
+  border-radius: 11px;
+  background: var(--sb-bg-2);
+  border: 1px solid var(--sb-line);
   gap: 10px;
 }
 
 .user-avatar {
   width: 34px;
   height: 34px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #06b6d4 0%, #6366f1 100%);
-  color: #ffffff;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
   font-size: 13px;
   font-weight: 700;
   flex-shrink: 0;
@@ -188,16 +242,15 @@
 .user-name {
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: normal;
-  color: #ffffff;
+  color: #f8fafc;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .user-sub {
-  font-size: 10.5px;
-  color: rgba(255, 255, 255, 0.58);
+  font-size: 11px;
+  color: var(--sb-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -205,25 +258,23 @@
 
 .btn-logout {
   padding: 9px 12px;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--sb-border);
-  color: rgba(255, 255, 255, 0.84);
+  border-radius: 10px;
+  background: var(--sb-bg-2);
+  border: 1px solid var(--sb-line);
+  color: #cbd5e1;
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: normal;
-  text-transform: none;
   gap: 8px;
 }
 
 .btn-logout:hover {
-  background: rgba(236, 72, 153, 0.22);
-  border-color: rgba(244, 114, 182, 0.45);
-  color: #ffffff;
+  background: rgba(225, 29, 72, 0.16);
+  border-color: rgba(244, 63, 94, 0.35);
+  color: #fda4af;
 }
 
 @media (max-width: 900px) {
   .sidebar {
-    width: 268px;
+    width: 264px;
   }
 }

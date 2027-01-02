@@ -1211,47 +1211,84 @@ function buildDashboardSection() {
 
   const canGaji = hasPerm('gaji');
   const canHutang = hasPerm('pengiriman_bahan') || hasPerm('hutang');
+  const userFirst = escapeHtml(String((currentUser && (currentUser.nama || currentUser.username)) || 'Admin').split(' ')[0]);
+  const restoTitle = escapeHtml((cfg && (cfg.resto_name || cfg.app_name)) || 'Sangkuriang Resto');
 
   return `
         <div class="db-root">
-          <!-- 4 KARTU UTAMA (RINGKAS & JELAS) -->
-          <div class="db-kpi-row">
-            <div class="db-grad-card is-gold">
-              <div class="db-grad-info">
-                <div class="db-grad-lbl">Total Omset</div>
-                <div class="db-grad-val">${fmt(totalOmset)}</div>
+          <!-- HERO BANNER (GAYA MARTABAKAPPS) -->
+          <div class="db-hero-banner">
+            <div class="db-hero-orb-1"></div>
+            <div class="db-hero-orb-2"></div>
+            <div class="db-hero-content">
+              <div class="db-hero-left">
+                <div class="db-hero-greet">Selamat Datang, ${userFirst}</div>
+                <h2 class="db-hero-title">Pantau Omset, Kas &amp; Operasional ${restoTitle}</h2>
+                <div class="db-hero-actions">
+                  <button type="button" class="db-hero-btn-white" onclick="openKasirTab()">
+                    <i class="fa-solid fa-store"></i> Buka Kasir
+                  </button>
+                  <button type="button" class="db-hero-btn-glass" onclick="if(window.toggleThemePopover)toggleThemePopover(event)">
+                    <i class="fa-solid fa-palette"></i> Ganti Tema
+                  </button>
+                </div>
               </div>
-              <i class="fa-solid fa-chart-line db-grad-icon" aria-hidden="true"></i>
-            </div>
-
-            <div class="db-grad-card is-pink">
-              <div class="db-grad-info">
-                <div class="db-grad-lbl">Pengeluaran</div>
-                <div class="db-grad-val">${fmt(totalPengeluaran)}</div>
+              <div class="db-hero-palette">
+                <span>Palet Cepat</span>
+                <button type="button" style="background:#34d399" title="Emerald" onclick="if(window.__setThemePref)__setThemePref({color:'emerald'})"></button>
+                <button type="button" style="background:#fbbf24" title="Amber" onclick="if(window.__setThemePref)__setThemePref({color:'amber'})"></button>
+                <button type="button" style="background:#818cf8" title="Indigo" onclick="if(window.__setThemePref)__setThemePref({color:'indigo'})"></button>
+                <button type="button" style="background:#fb7185" title="Rose" onclick="if(window.__setThemePref)__setThemePref({color:'rose'})"></button>
+                <button type="button" style="background:#a78bfa" title="Violet" onclick="if(window.__setThemePref)__setThemePref({color:'violet'})"></button>
+                <button type="button" style="background:#22d3ee" title="Cyan" onclick="if(window.__setThemePref)__setThemePref({color:'cyan'})"></button>
               </div>
-              <i class="fa-solid fa-arrow-trend-down db-grad-icon" aria-hidden="true"></i>
-            </div>
-
-            <div class="db-grad-card is-cyan">
-              <div class="db-grad-info">
-                <div class="db-grad-lbl">Saldo Bersih</div>
-                <div class="db-grad-val">${fmt(saldo)}</div>
-                <div class="db-grad-sub">Cash ${fmt(saldoCash)} • QRIS ${fmt(saldoQris)}</div>
-              </div>
-              <i class="fa-solid fa-wallet db-grad-icon" aria-hidden="true"></i>
-            </div>
-
-            <div class="db-grad-card is-blue db-clickable" role="button" tabindex="0" onclick="openRekapSubTabFromDash('piutang')" onkeydown="if(event.key==='Enter')openRekapSubTabFromDash('piutang')" title="Klik untuk melihat rincian Piutang">
-              <div class="db-grad-info">
-                <div class="db-grad-lbl">Piutang</div>
-                <div class="db-grad-val">${fmt(totalPiutang)}</div>
-                <div class="db-grad-sub">Klik lihat rincian →</div>
-              </div>
-              <i class="fa-solid fa-hourglass-half db-grad-icon" aria-hidden="true"></i>
             </div>
           </div>
 
-          <!-- BARIS TENGAH: ARUS KAS SEDERHANA & TARGET OMSET -->
+          <!-- 4 KARTU KPI (GAYA MARTABAKAPPS) -->
+          <div class="db-kpi-row">
+            <div class="db-kpi-card">
+              <div class="db-kpi-top">
+                <span class="db-kpi-ico is-brand"><i class="fa-solid fa-chart-line"></i></span>
+                <span class="db-badge is-brand">Target ${capaianPct.toFixed(0)}%</span>
+              </div>
+              <div class="db-kpi-lbl">Total Omset</div>
+              <div class="db-kpi-val">${fmt(totalOmset)}</div>
+              <div class="db-kpi-sub">Target ${fmt(targetOmset)}</div>
+            </div>
+
+            <div class="db-kpi-card">
+              <div class="db-kpi-top">
+                <span class="db-kpi-ico is-emerald"><i class="fa-solid fa-wallet"></i></span>
+                <span class="db-badge is-emerald">Cash ${cashPct.toFixed(0)}%</span>
+              </div>
+              <div class="db-kpi-lbl">Saldo Bersih</div>
+              <div class="db-kpi-val is-emerald">${fmt(saldo)}</div>
+              <div class="db-kpi-sub">Cash ${fmt(saldoCash)} • QRIS ${fmt(saldoQris)}</div>
+            </div>
+
+            <div class="db-kpi-card">
+              <div class="db-kpi-top">
+                <span class="db-kpi-ico is-rose"><i class="fa-solid fa-arrow-trend-down"></i></span>
+                <span class="db-badge is-rose">${keluarPct.toFixed(0)}% omset</span>
+              </div>
+              <div class="db-kpi-lbl">Pengeluaran</div>
+              <div class="db-kpi-val">${fmt(totalPengeluaran)}</div>
+              <div class="db-kpi-sub">Total pengeluaran tercatat</div>
+            </div>
+
+            <div class="db-kpi-card db-clickable" role="button" tabindex="0" onclick="openRekapSubTabFromDash('piutang')" onkeydown="if(event.key==='Enter')openRekapSubTabFromDash('piutang')" title="Klik untuk melihat rincian Piutang">
+              <div class="db-kpi-top">
+                <span class="db-kpi-ico is-indigo"><i class="fa-solid fa-hourglass-half"></i></span>
+                <span class="db-badge is-indigo">Rekap</span>
+              </div>
+              <div class="db-kpi-lbl">Piutang</div>
+              <div class="db-kpi-val">${fmt(totalPiutang)}</div>
+              <div class="db-kpi-link">Lihat rincian piutang <i class="fa-solid fa-chevron-right"></i></div>
+            </div>
+          </div>
+
+          <!-- BARIS TENGAH: PERBANDINGAN KAS & TARGET OMSET -->
           <div class="db-grid-2">
             <div class="db-panel">
               <div class="db-panel-head">
@@ -1265,7 +1302,7 @@ function buildDashboardSection() {
                     <span>Total Omset</span>
                     <strong>${fmt(totalOmset)}</strong>
                   </div>
-                  <div class="db-track"><div class="db-fill" style="width:${totalOmset > 0 ? 100 : 0}%;background:linear-gradient(90deg,#f59e0b,#facc15);"></div></div>
+                  <div class="db-track"><div class="db-fill is-brand" style="width:${totalOmset > 0 ? 100 : 0}%;"></div></div>
                 </div>
 
                 <div class="db-bar-item">
@@ -1273,7 +1310,7 @@ function buildDashboardSection() {
                     <span>Pengeluaran (${keluarPct.toFixed(0)}% dari omset)</span>
                     <strong>${fmt(totalPengeluaran)}</strong>
                   </div>
-                  <div class="db-track"><div class="db-fill" style="width:${keluarPct.toFixed(1)}%;background:linear-gradient(90deg,#db2777,#f472b6);"></div></div>
+                  <div class="db-track"><div class="db-fill is-rose" style="width:${keluarPct.toFixed(1)}%;"></div></div>
                 </div>
 
                 <div class="db-bar-item">
@@ -1281,27 +1318,27 @@ function buildDashboardSection() {
                     <span>Sisa Saldo (${saldoPct.toFixed(0)}% dari omset)</span>
                     <strong>${fmt(saldo)}</strong>
                   </div>
-                  <div class="db-track"><div class="db-fill" style="width:${saldoPct.toFixed(1)}%;background:linear-gradient(90deg,#06b6d4,#38bdf8);"></div></div>
+                  <div class="db-track"><div class="db-fill is-emerald" style="width:${saldoPct.toFixed(1)}%;"></div></div>
                 </div>
               </div>
 
               <div class="db-komp-row db-clickable" role="button" tabindex="0" onclick="openRekapSubTabFromDash('komplimen')" onkeydown="if(event.key==='Enter')openRekapSubTabFromDash('komplimen')" title="Klik untuk melihat rincian Komplimen">
-                <span><i class="fa-solid fa-gift" style="color:#c084fc;margin-right:8px;"></i>Total Komplimen</span>
-                <strong>${fmt(totalKomplimen)} →</strong>
+                <span><i class="fa-solid fa-gift" style="color:var(--brand);margin-right:8px;"></i>Total Komplimen</span>
+                <strong>${fmt(totalKomplimen)} <i class="fa-solid fa-chevron-right" style="font-size:11px;margin-left:4px;"></i></strong>
               </div>
             </div>
 
             <div class="db-panel">
               <div class="db-panel-head">
-                <span><i class="fa-solid fa-bullseye" style="color:#facc15;"></i> Target Omset</span>
-                <span class="db-pct-badge">${capaianPct.toFixed(1)}%</span>
+                <span><i class="fa-solid fa-bullseye"></i> Target Omset</span>
+                <span class="db-badge is-brand">${capaianPct.toFixed(1)}%</span>
               </div>
 
               <div class="db-target-big">${fmt(totalOmset)}</div>
               <div class="db-target-of">dari target <b>${fmt(targetOmset)}</b></div>
 
               <div class="db-track is-lg">
-                <div class="db-fill" style="width:${targetBarPct.toFixed(1)}%;background:linear-gradient(90deg,#f59e0b,#ec4899);"></div>
+                <div class="db-fill is-brand" style="width:${targetBarPct.toFixed(1)}%;"></div>
               </div>
 
               <div class="db-target-foot">
@@ -1311,7 +1348,7 @@ function buildDashboardSection() {
                 </div>
                 <div style="text-align:right;">
                   <span>Status</span>
-                  <strong style="color:${capaianPct >= 100 ? '#2dd4bf' : '#facc15'};">${capaianPct >= 100 ? 'Tercapai' : 'Berjalan'}</strong>
+                  <strong style="color:${capaianPct >= 100 ? '#059669' : '#d97706'};">${capaianPct >= 100 ? 'Tercapai' : 'Berjalan'}</strong>
                 </div>
               </div>
             </div>
@@ -1321,17 +1358,17 @@ function buildDashboardSection() {
           <div class="db-grid-3">
             <div class="db-panel ${canGaji ? 'db-clickable' : ''}" ${canGaji ? `role="button" tabindex="0" onclick="switchTab('gaji')" onkeydown="if(event.key==='Enter')switchTab('gaji')" title="Buka Gaji & Kasbon"` : ''}>
               <div class="db-panel-head">
-                <span><i class="fa-solid fa-users" style="color:#818cf8;"></i> Gaji &amp; Kasbon</span>
+                <span><i class="fa-solid fa-users"></i> Gaji &amp; Kasbon</span>
                 <span class="db-tag">${pctGajiTerbayar.toFixed(0)}%</span>
               </div>
               <div class="db-kv"><span>Total Gaji</span><strong>${fmt(totalGaji)}</strong></div>
-              <div class="db-kv"><span>Total Kasbon</span><strong style="color:#facc15;">${fmt(totalKasbon)}</strong></div>
-              <div class="db-track"><div class="db-fill" style="width:${gajiBarPct.toFixed(1)}%;background:#818cf8;"></div></div>
+              <div class="db-kv"><span>Total Kasbon</span><strong>${fmt(totalKasbon)}</strong></div>
+              <div class="db-track"><div class="db-fill is-indigo" style="width:${gajiBarPct.toFixed(1)}%;"></div></div>
             </div>
 
             <div class="db-panel">
               <div class="db-panel-head">
-                <span><i class="fa-solid fa-truck-ramp-box" style="color:#facc15;"></i> Beban Berjalan</span>
+                <span><i class="fa-solid fa-truck-ramp-box"></i> Beban Berjalan</span>
               </div>
               <div class="db-single-val">${fmt(hutangBerjalan)}</div>
               <div class="db-single-sub">Hutang pengiriman bahan belum lunas</div>
@@ -1339,12 +1376,12 @@ function buildDashboardSection() {
 
             <div class="db-panel ${canHutang ? 'db-clickable' : ''}" ${canHutang ? `role="button" tabindex="0" onclick="switchTab('hutang')" onkeydown="if(event.key==='Enter')switchTab('hutang')" title="Buka Hutang Lama"` : ''}>
               <div class="db-panel-head">
-                <span><i class="fa-solid fa-book-bookmark" style="color:#f472b6;"></i> Hutang Lama</span>
+                <span><i class="fa-solid fa-book-bookmark"></i> Hutang Lama</span>
                 <span class="db-tag">${hutangPct.toFixed(0)}% Lunas</span>
               </div>
-              <div class="db-kv"><span>Sisa Hutang</span><strong style="color:#fb7185;">${fmt(sisaHutang)}</strong></div>
-              <div class="db-kv"><span>Terbayar</span><strong style="color:#2dd4bf;">${fmt(hutangTerbayar)}</strong></div>
-              <div class="db-track"><div class="db-fill" style="width:${hutangPct.toFixed(1)}%;background:#2dd4bf;"></div></div>
+              <div class="db-kv"><span>Sisa Hutang</span><strong style="color:#e11d48;">${fmt(sisaHutang)}</strong></div>
+              <div class="db-kv"><span>Terbayar</span><strong style="color:#059669;">${fmt(hutangTerbayar)}</strong></div>
+              <div class="db-track"><div class="db-fill is-emerald" style="width:${hutangPct.toFixed(1)}%;"></div></div>
             </div>
           </div>
         </div>`;
